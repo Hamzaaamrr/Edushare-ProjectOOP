@@ -30,22 +30,9 @@ public class CourseManager {
         return courses;
     }
 
-    public static void displayAllCourses() {
-        System.out.println("Available Courses: ");
-        for (Course c : courses) {
-            c.displayInfo();
-            System.out.println("-------------------");
-        }
-    }
+    
 
-    public Course getCourseByCode(String code) {
-        for (Course c : courses) {
-            if (c.getCode().equalsIgnoreCase(code)) {
-                return c;
-            }
-        }
-        return null;
-    }
+    
 
     
 
