@@ -59,23 +59,7 @@ public class UserManager {
         return currentUser;
     }
 
-    public void getEnrolledCourses() {
-        if (currentUser instanceof Student) {
-            Student student = (Student) currentUser;
-            ArrayList<String> courses = student.getEnrolledCourses();
-            if (courses.isEmpty()) {
-                System.out.println("You are not enrolled in any courses.");
-            } else {
-                System.out.println("Enrolled Courses:");
-                for (String c : courses) {
-                    System.out.println("- " + c);
-                }
-            }
-        } else {
-            System.out.println("Current user is not a student.");
-        }
-    }
-
+    
     // Enroll current logged-in student in a course (updates in-memory and writes to file)
     public boolean enrollCurrentUserInCourse(String courseCode) {
         if (!(currentUser instanceof Student)) return false;

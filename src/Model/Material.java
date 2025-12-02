@@ -1,6 +1,7 @@
 package Model;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 
 public class Material implements Serializable {
 
@@ -13,6 +14,7 @@ public class Material implements Serializable {
 	private long timestamp;
 	private boolean pinned;
 	private int score;
+	private ArrayList<String> filePaths;
 
 	public Material(String courseCode, String uploaderEmail, String title, String body, long timestamp) {
 		this.courseCode = courseCode;
@@ -22,11 +24,25 @@ public class Material implements Serializable {
 		this.timestamp = timestamp;
 		this.pinned = false;
 		this.score = 0;
+		this.filePaths = new ArrayList<>();
 	}
 
 	// Backwards-compatible constructor (no timestamp, no pinned)
 	public Material(String courseCode, String uploaderEmail, String title, String body) {
 		this(courseCode, uploaderEmail, title, body, 0L);
+	}
+
+	public ArrayList<String> getFilePaths() {
+		return filePaths;
+	}
+
+	public void setFilePaths(ArrayList<String> filePaths) {
+		this.filePaths = filePaths == null ? new ArrayList<>() : filePaths;
+	}
+
+	public void addFilePath(String path) {
+		if (this.filePaths == null) this.filePaths = new ArrayList<>();
+		this.filePaths.add(path);
 	}
 
 	public String getCourseCode() {

@@ -5,6 +5,12 @@ import Model.Material;
 import Service.MaterialManager;
 import Service.UserManager;
 import java.awt.*;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class AddMaterialPanel extends JPanel {
 
@@ -15,7 +21,10 @@ public class AddMaterialPanel extends JPanel {
     private JTextArea bodyArea;
     private JButton saveBtn;
     private JButton cancelBtn;
+    private JButton addFilesBtn;
+    private JLabel filesLabel;
     private String courseCode;
+    private ArrayList<String> stagedFilePaths = new ArrayList<>();
 
     public AddMaterialPanel(MainFrame parent) {
         this.parent = parent;
@@ -42,6 +51,12 @@ public class AddMaterialPanel extends JPanel {
         bodyArea.setBorder(BorderFactory.createTitledBorder("Content"));
         fields.add(titleField, BorderLayout.NORTH);
         fields.add(new JScrollPane(bodyArea), BorderLayout.CENTER);
+        JPanel fileRow = new JPanel(new BorderLayout(4,4));
+        addFilesBtn = new JButton("Add Files");
+        filesLabel = new JLabel("No files selected");
+        fileRow.add(addFilesBtn, BorderLayout.WEST);
+        fileRow.add(filesLabel, BorderLayout.CENTER);
+        fields.add(fileRow, BorderLayout.SOUTH);
 
         form.add(fields, BorderLayout.CENTER);
 
@@ -69,16 +84,46 @@ public class AddMaterialPanel extends JPanel {
 
                 long ts = System.currentTimeMillis();
                 Material m = new Material(courseCode, uploader, title, body, ts);
+                // attach staged file paths (these are relative paths under Data/media)
+                if (!stagedFilePaths.isEmpty()) m.setFilePaths(new ArrayList<>(stagedFilePaths));
                 boolean ok = parent.getMaterialManager() != null && parent.getMaterialManager().saveMaterial(m);
             if (ok) {
                 JOptionPane.showMessageDialog(parent, "Material saved.");
                 // clear fields
                 titleField.setText("");
                 bodyArea.setText("");
+                stagedFilePaths.clear();
+                filesLabel.setText("No files selected");
             } else {
                 JOptionPane.showMessageDialog(parent, "Failed to save material. See console for details.");
             }
             parent.openCoursePage(courseCode);
+        });
+
+        addFilesBtn.addActionListener(ae -> {
+            JFileChooser fc = new JFileChooser();
+            fc.setMultiSelectionEnabled(true);
+            // Accept common image and document formats
+            fc.setFileFilter(new FileNameExtensionFilter("Supported files (images, pdf, docs, sheets, slides)", "jpg", "jpeg", "png", "gif", "bmp", "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt"));
+            int res = fc.showOpenDialog(parent);
+            if (res == JFileChooser.APPROVE_OPTION) {
+                File[] sel = fc.getSelectedFiles();
+                File mediaDir = new File("Data" + File.separator + "media");
+                if (!mediaDir.exists()) mediaDir.mkdirs();
+                for (File f : sel) {
+                    try {
+                        String uniq = System.currentTimeMillis() + "_" + f.getName();
+                        File dest = new File(mediaDir, uniq);
+                        Files.copy(f.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                        // store relative path
+                        String rel = "media/" + uniq;
+                        stagedFilePaths.add(rel);
+                    } catch (Exception ex) {
+                        ex.printStackTrace();
+                    }
+                }
+                filesLabel.setText(stagedFilePaths.size() + " file(s) selected");
+            }
         });
 
         cancelBtn.addActionListener(e -> parent.openCoursePage(courseCode));

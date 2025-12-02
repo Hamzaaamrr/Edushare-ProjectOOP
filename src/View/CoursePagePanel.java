@@ -99,7 +99,7 @@ public class CoursePagePanel extends JPanel {
             }
         });
 
-        // Double-click to view material content
+        // Double-click to view material content (delegated to MaterialViewer)
         materialList.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -107,14 +107,7 @@ public class CoursePagePanel extends JPanel {
                     int idx = materialList.getSelectedIndex();
                     if (idx >= 0 && materials != null && idx < materials.size()) {
                         Material m = materials.get(idx);
-                        String header = m.getTitle() + "\n(Uploaded by: " + m.getUploaderEmail() + ")";
-                        JTextArea area = new JTextArea(m.getBody());
-                        area.setLineWrap(true);
-                        area.setWrapStyleWord(true);
-                        area.setEditable(false);
-                        JScrollPane sp = new JScrollPane(area);
-                        sp.setPreferredSize(new Dimension(480, 300));
-                        JOptionPane.showMessageDialog(parent, sp, header, JOptionPane.INFORMATION_MESSAGE);
+                        MaterialViewer.showDialog(parent, m, parent.getCommentManager());
                     }
                 }
             }
@@ -288,6 +281,8 @@ public class CoursePagePanel extends JPanel {
             }
         });
     }
+
+    // Image viewer and material dialog responsibilities moved to helper classes
 
     public void setCourse(String code, String title) {
         this.currentCourseCode = code;

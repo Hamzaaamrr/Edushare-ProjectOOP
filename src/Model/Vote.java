@@ -23,10 +23,5 @@ public class Vote implements Serializable {
     public int getValue() { return value; }
     public void setValue(int v) { this.value = v; }
 
-    public String toCsvLine() {
-        // format: courseCode,materialTimestamp,voterEmail,value
-        String c = courseCode == null ? "" : courseCode;
-        String vEmail = voterEmail == null ? "" : voterEmail;
-        return c + "," + materialTimestamp + "," + vEmail + "," + value;
-    }
+    
 }
